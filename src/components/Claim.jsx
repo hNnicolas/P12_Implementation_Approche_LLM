@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import styles from "./Claim.module.css";
-import { updateClaimTag } from "../app/actions/updateClaimTag";
 
 /**
  * Composant Claim :
@@ -25,11 +24,7 @@ export default function Claim({
 
     try {
       // 1️⃣ Appel à ton backend (FastAPI ou route API Next.js)
-      const response = await fetch(`/api/claims/${claim.id}/tag`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tag: claim.content }),
-      });
+      const response = await fetch(`/api/claims/${claim.id}/auto-tag`, { method: "POST" });
 
       const data = await response.json();
 
@@ -38,9 +33,6 @@ export default function Claim({
 
         // 2️⃣ Mise à jour côté parent (optionnelle)
         if (onTagUpdate) onTagUpdate(claim.id, data.prediction);
-
-        // 3️⃣ Mise à jour en base via ton action Next.js
-        await updateClaimTag(claim.id, data.prediction);
       } else {
         console.error("Erreur API LLM :", data.error);
         setAutoTag("erreur");

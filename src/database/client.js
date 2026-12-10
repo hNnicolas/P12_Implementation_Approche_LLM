@@ -11,4 +11,8 @@ const config = {
   connectionTimeoutMillis: 2000,
 };
 
-export const db = new Pool(config);
+export const db = new Pool(
+  process.env.DATABASE_URL
+    ? { connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5 }
+    : config
+);
